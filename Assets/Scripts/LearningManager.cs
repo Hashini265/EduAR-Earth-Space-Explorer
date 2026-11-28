@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -42,41 +41,69 @@ public class LearningManager : MonoBehaviour
 
     private string[] code =
     {
-        "<color=yellow>void Update()</color>\n{\n    transform.Rotate(Vector3.up * 20f * Time.deltaTime);\n}",
+        "Earth rotates around its axis.\n\n" +
+        "One complete rotation = 24 hours.",
 
-        "void Update()\n{\n    <color=yellow>transform.Rotate</color>(Vector3.up * 20f * Time.deltaTime);\n}",
+        "Rotation Direction:\n\n" +
+        "West  ->  East",
 
-        "// Earth's rotation causes day and night\n\n<color=yellow>transform.Rotate(Vector3.up * 20f * Time.deltaTime);</color>",
+        "Day and Night:\n\n" +
+        "Facing the Sun = Day\n" +
+        "Away from the Sun = Night",
 
-        "void Update()\n{\n    <color=yellow>transform.Rotate(Vector3.up * 20f * Time.deltaTime);</color>\n}"
+        "Earth Rotation Animation:\n\n" +
+        "transform.Rotate(0, rotationSpeed * Time.deltaTime, 0);"
     };
 
     void Start()
     {
-        nextButton.onClick.AddListener(NextStep);
-        previousButton.onClick.AddListener(PreviousStep);
+        if (nextButton != null)
+        {
+            nextButton.onClick.AddListener(NextStep);
+        }
+
+        if (previousButton != null)
+        {
+            previousButton.onClick.AddListener(PreviousStep);
+        }
 
         ShowStep();
     }
 
     void ShowStep()
     {
-        learningTitle.text = "EARTH ROTATION";
+        if (learningTitle != null)
+        {
+            learningTitle.text = "EARTH ROTATION";
+        }
 
-        learningContent.text = contents[currentStep];
+        if (learningContent != null)
+        {
+            learningContent.text = contents[currentStep];
+        }
 
-        learningCodeText.text = code[currentStep];
+        if (learningCodeText != null)
+        {
+            learningCodeText.text = code[currentStep];
+        }
 
-        previousButton.interactable = currentStep > 0;
+        if (previousButton != null)
+        {
+            previousButton.interactable = currentStep > 0;
+        }
 
-        nextButton.interactable = currentStep < contents.Length - 1;
+        if (nextButton != null)
+        {
+            nextButton.interactable = currentStep < contents.Length - 1;
+        }
 
+        // Show Earth only at Step 4
         if (learningEarth != null)
         {
             learningEarth.SetActive(currentStep == 3);
 
             EarthRotation rotation =
-                learningEarth.GetComponent<EarthRotation>();
+                learningEarth.GetComponentInChildren<EarthRotation>(true);
 
             if (rotation != null)
             {
@@ -85,7 +112,7 @@ public class LearningManager : MonoBehaviour
         }
     }
 
-    void NextStep()
+    public void NextStep()
     {
         if (currentStep < contents.Length - 1)
         {
@@ -94,7 +121,7 @@ public class LearningManager : MonoBehaviour
         }
     }
 
-    void PreviousStep()
+    public void PreviousStep()
     {
         if (currentStep > 0)
         {
@@ -102,5 +129,21 @@ public class LearningManager : MonoBehaviour
             ShowStep();
         }
     }
-}
 
+    // Stop Earth animation when leaving the learning module
+    public void StopLearningAnimation()
+    {
+        if (learningEarth != null)
+        {
+            EarthRotation rotation =
+                learningEarth.GetComponentInChildren<EarthRotation>(true);
+
+            if (rotation != null)
+            {
+                rotation.enabled = false;
+            }
+
+            learningEarth.SetActive(false);
+        }
+    }
+}
